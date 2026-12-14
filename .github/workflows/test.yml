@@ -1,0 +1,26 @@
+name: Test SubVarta
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Run regression tests
+        run: node --test subvarta.test.js
+      - name: Exercise the CLI and check the inline browser script
+        shell: bash
+        run: |
+          printf 'WEBVTT\n\n00:00.000 --> 00:02.000\nТест\n' | node subvarta.js --strict -
+          node <<'NODE'
+          const fs = require('node:fs');
+          const vm = require('node:vm');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const scripts = Array.from(html.matchAll(/<script>([\s\S]*?)<\/script>/g));
+          if (scripts.length !== 1) throw Error('Missing editor script');
+          new vm.Script(scripts[0][1]);
+          NODE
