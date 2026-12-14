@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="SubVarta — українська й англійська перевірка субтитрів SRT та WebVTT у браузері. Check, edit and retime subtitles locally.">
+<title>SubVarta · SRT / WebVTT</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#1c2431;--muted:#616a75;--paper:#f4f5f2;--edge:#dfe2df;--blue:#443bd4;--green:#137559;--hot:#b3372a;--mono:ui-monospace,Consolas,monospace}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif}
+main,nav,footer{width:min(1216px,92%);margin:auto}
+nav,.row,.actions,.bar,.foot,.numbers,.stat,.logo,footer,.languages,.chip,.issue,.brand,.caps,.ruler,.hero,.tag{display:flex;align-items:center}
+nav,.row,.bar,.foot,footer,.ruler,.hero{justify-content:space-between}
+nav{height:78px;border-bottom:1px solid var(--edge)}
+button,input,textarea,select{font:inherit;color:inherit}button,a{touch-action:manipulation}
+button,.button,select{cursor:pointer;border-radius:9px;border:1px solid var(--edge);background:white;padding:9px 14px;font-weight:600;line-height:1.4;font-size:14px;transition:background .14s}
+button:hover,.button:hover,select:hover{background:#f0f0fc}button:disabled{opacity:.42;cursor:default}
+:focus-visible{outline:3px solid #918afd;outline-offset:2px}
+a{color:inherit;text-underline-offset:4px}svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8;flex:none}
+.brand{gap:10px;text-decoration:none;font-weight:750;font-size:21px;letter-spacing:-.8px}
+.logo{background:var(--ink);color:#fff;border-radius:11px;justify-content:center;height:36px;width:36px}
+.logo svg{width:27px;height:27px;stroke-width:2.5}
+.actions{gap:10px;flex-wrap:wrap}.languages{background:#e6e8e5;border-radius:8px;padding:3px;margin:0 6px}
+.languages button{font:600 12px var(--mono);background:none;padding:6px 9px;border:0;border-radius:6px;color:var(--muted)}
+.languages [aria-pressed=true]{color:var(--ink);background:white;box-shadow:0 1px 3px #23253214}
+.small,footer{font-size:13px;color:var(--muted)}.chip,.tag,.caps{gap:7px}.chip{color:var(--green);font-size:13px}.chip:before{content:'';width:7px;height:7px;border-radius:50%;background:#20996c}
+.hero{margin:32px 0 24px;gap:16px;flex-wrap:wrap}h1,h2,p{margin:0}h1{font-size:clamp(28px,3.2vw,42px);line-height:1.15;letter-spacing:-.045em;font-weight:720}
+.hero p{margin-top:8px;color:var(--muted)}.primary{background:var(--blue);border-color:transparent;color:white}.primary:hover{background:#3129b2}
+.hero button{padding:12px 17px}.flat{border-color:transparent;background:transparent;padding:6px 8px}
+.panels{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px}
+.panel{border:1px solid var(--edge);border-radius:17px;background:white;box-shadow:0 2px 4px #1c233105;overflow:hidden;min-width:0}
+.bar{padding:14px 20px;min-height:64px;border-bottom:1px solid var(--edge);gap:8px}
+h2{font-size:17px;letter-spacing:-.32px}.file{min-width:0}.file b{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+select{padding:5px 8px;background:#f5f6f7;font:600 12px var(--mono)}
+.editor{display:grid;grid-template-columns:48px minmax(0,1fr);height:362px;position:relative;background:#fff}
+#lines,#source{font:14px/24px var(--mono);padding:16px 14px 32px;white-space:pre;tab-size:2;margin:0;border:0;height:100%}
+#lines{color:#737f8f;background:#f8f9fa;overflow:hidden;text-align:right;padding-inline:5px 10px;font-size:12px;user-select:none;border-right:1px solid #edf0f1}
+#source{outline-offset:-3px;width:100%;resize:none;background:transparent;overflow:auto}
+#source::selection{background:#dddafe}#left.drag{border-color:var(--blue);box-shadow:0 0 0 3px #cbc9ff}
+.foot{border-top:1px solid var(--edge);padding:12px 16px;gap:8px;flex-wrap:wrap;min-height:66px}
+.shift{gap:5px}.unit{font:13px var(--mono);color:var(--muted)}input[type=number]{padding:7px 5px 7px 9px;font:14px var(--mono);background:#fafbf9;border:1px solid var(--edge);border-radius:8px;width:88px}
+.blue{color:var(--blue)}.nowrap{flex-wrap:nowrap}.danger{color:var(--hot)}.right{display:flex;flex-direction:column}
+.numbers{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:18px 20px 14px}
+.stat{flex-direction:column;align-items:flex-start;gap:3px}.stat b{font-size:26px;line-height:1.2;font-weight:650;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.stat+.stat{border-left:1px solid var(--edge);padding-left:20px}.amber{color:#995208}
+#problems{padding:0 16px 14px;overflow:auto;height:302px;scrollbar-width:thin}.issue{width:100%;text-align:left;gap:12px;border:0;border-bottom:1px solid #e8eae8;border-radius:0;padding:14px 5px;font-weight:400;line-height:1.45}
+.issue:hover{border-radius:9px;background:#f6f6fc}.issue>span:nth-child(2){flex:1}.issue b{display:block;font-size:14px;margin:0 0 2px}
+.issue small{color:var(--muted);font-size:13px}.issue code{font:12px var(--mono);padding:4px 6px;white-space:nowrap;color:var(--muted);background:#f4f5f4;border-radius:6px}
+.icon{width:35px;height:35px;display:grid;place-items:center;border-radius:10px;background:#fff0d6;color:#97510c;flex:none}
+.icon.MIXED{background:#f0eaff;color:#6741be}.icon.SPEED{background:#ffebe6;color:#b34020}.icon.error{background:#ffe6e7;color:#b12a34}
+#settings{background:#f6f6fe;padding:12px 20px;font-weight:500;font-size:13px}#settings input{width:70px;margin-left:3px}
+summary{cursor:pointer}.empty{text-align:center;padding:62px 15px 30px;color:var(--muted)}.empty svg{width:32px;height:32px;color:var(--green)}.empty b{display:block;margin:8px 0;color:var(--ink);font-size:18px}
+.timing{margin-top:18px;padding:17px 22px}.caps{font:600 11px var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.ruler{font:12px var(--mono);color:var(--muted);margin:14px 0 6px}#track{display:flex;flex-direction:column;gap:3px;max-height:130px;overflow:auto}
+.lane{height:34px;flex:none;position:relative;background:repeating-linear-gradient(90deg,#ebeeec 0,#ebeeec 1px,#f7f8f7 1px,#f7f8f7 5%);border-radius:6px}
+.block{position:absolute;height:100%;background:#dcdafc;color:#383094;min-width:3px;border:0;border-left:2px solid #7169fa;white-space:nowrap;text-align:left;overflow:hidden;font:600 12px var(--mono);padding:0;border-radius:5px;text-indent:6px}
+.block.fast{background:#ffdfd2;color:#9a3c1f;border-color:#ea704d}.block:hover{background:#c3bfff}.block:focus-visible{outline-offset:-3px}
+footer{padding:20px 0 32px;gap:10px;flex-wrap:wrap}.legend{display:flex;align-items:center;gap:6px}.legend:before{content:'';width:9px;height:9px;border-radius:2px;background:#f6a586}
+#notice{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:12px 20px;background:var(--ink);color:white;max-width:90vw;border-radius:10px;box-shadow:0 8px 32px #1c243130;z-index:2}
+[hidden]{display:none!important}
+@media(max-width:920px){.panels{grid-template-columns:1fr}.hero{margin-top:24px}#problems{height:auto;max-height:320px}.editor{height:310px}.bar{min-height:56px}.empty{padding:22px 4px}.stat b{font-size:24px}}
+@media(max-width:580px){.chip,.desktop{display:none}nav{height:62px}.brand{font-size:19px}.bar,.foot{padding:10px 12px}.hero p{font-size:14px}.hero button{padding:10px 12px}.hero{margin:20px 0 16px}.editor{grid-template-columns:32px minmax(0,1fr);height:280px}#source{font-size:13px;padding-left:8px}#lines{padding-right:5px}.numbers{margin:16px 14px 8px}.stat+.stat{padding-left:12px}.timing{padding:14px}.ruler{font-size:10px}.issue{gap:8px}.issue code{padding:3px}.actions{gap:6px}.icon{width:30px;height:30px}#problems{padding:0 10px 10px}.small{font-size:12px}.shift{gap:4px}.shift button{font-size:13px}.foot .tag{padding:8px 10px}input[type=number]{width:74px}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="brand"><span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8v7m5-11v15m5-12v10m5-8v6"/><path stroke="#a4f2ca" d="M15 20h6"/></svg></span>SubVarta</div>
+  <div class="actions"><span class="chip" data-t="local"></span><div class="languages"><button id="uk" lang="uk" aria-label="Українська">UA</button><button id="en" lang="en" aria-label="English">EN</button></div>
+    <a href="https://github.com/temchenkoartem-cmd/subvarta" class="tag" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6M14 3l-4 18"/></svg><span class="desktop">GitHub</span></a></div>
+</nav>
+<main>
+  <div class="hero">
+    <div><h1 data-t="title"></h1><p data-t="intro"></p></div>
+    <div class="actions"><button id="demo" data-t="demo"></button><button class="primary tag" id="open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M3 15v4q0 2 2 2h14q2 0 2-2v-4"/></svg><span data-t="open"></span></button><input type="file" accept=".srt,.vtt,text/vtt" hidden id="file"></div>
+  </div>
+  <div class="panels">
+    <section class="panel" id="left">
+      <div class="bar">
+        <div class="actions file nowrap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h9l5 5v13H5zM14 3v6h5m-11 4h8m-8 4h6"/></svg><b id="name"></b></div>
+        <div class="actions nowrap"><select id="format" aria-label="Format"><option value="auto" data-t="auto"></option><option value="srt">SRT</option><option value="vtt">VTT</option></select><button id="clear" class="flat small" data-t="clear"></button></div>
+      </div>
+      <div class="editor"><div id="lines" aria-hidden="true"></div><textarea id="source" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="SRT / WebVTT"></textarea></div>
+      <div class="foot">
+        <div class="actions shift"><input id="offset" type="number" value="500" step="1" required><span class="unit" data-t="ms"></span><button id="shift" class="flat blue" data-t="shift"></button><button class="flat" id="undo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 3 11l6 6M4 11h10q6 0 6 7"/></svg></button></div>
+        <button class="tag" id="save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M3 16v4h18v-4"/></svg><span data-t="save"></span></button>
+      </div>
+    </section>
+    <section class="panel right">
+      <div class="bar"><h2 data-t="report"></h2><div class="actions"><button class="flat small" id="json">JSON ↓</button><button class="tag" id="prefs" aria-expanded="false" aria-controls="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h5m4 0h9M3 17h10m4 0h4M12 7a2 2 0 1 0-4 0 2 2 0 0 0 4 0m5 10a2 2 0 1 0-4 0 2 2 0 0 0 4 0"/></svg><span data-t="limits"></span></button></div></div>
+      <div id="settings" hidden class="actions"><label><span data-t="width"></span> <input type="number" id="width" value="42" min="1" max="999" required></label><label><span data-t="cps"></span> <input type="number" id="cps" value="17" min="1" max="999" step="0.1" required></label></div>
+      <div class="numbers" role="status">
+        <div class="stat"><b id="total"></b><span class="small" data-t="cues"></span></div>
+        <div class="stat"><b id="errors"></b><span class="small" data-t="errors"></span></div>
+        <div class="stat"><b id="warn"></b><span class="small" data-t="warnings"></span></div>
+      </div>
+      <div id="problems"></div>
+    </section>
+  </div>
+  <section class="panel timing" id="timing"><div class="row"><span class="caps"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h3l2-6 3 13 4-16 3 14 2-5h3"/></svg><span data-t="timeline"></span></span><span class="legend small" data-t="fast"></span></div>
+    <div class="ruler" id="scale"></div><div id="track"></div>
+  </section>
+  <div id="notice" role="status" hidden></div>
+  <noscript>Для роботи потрібен JavaScript. Please enable JavaScript to run SubVarta.</noscript>
+</main>
+<footer><span data-t="hint"></span><a href="https://github.com/temchenkoartem-cmd/subvarta#readme" target="_blank" rel="noopener noreferrer">SubVarta · MIT ↗</a></footer>
+<script src="./subvarta.js"></script>
+<script>
+function studio(makeSubVarta, samples) {
+  'use strict';
+  const copy = {
+    local: ['Обробка на пристрої', 'Processed on device'], title: ['Перевірка субтитрів', 'Subtitle checker'],
+    intro: ['Вставте текст або перетягніть файл SRT чи WebVTT у редактор.', 'Paste captions or drag an SRT or WebVTT file into the editor.'],
+    demo: ['Приклад', 'Example'], open: ['Відкрити файл', 'Open file'], clear: ['Очистити', 'Clear'],
+    auto: ['Авто', 'Auto'], ms: ['мс', 'ms'], shift: ['Зсунути', 'Shift'], save: ['Зберегти', 'Save copy'],
+    report: ['Звіт', 'Report'], limits: ['Ліміти', 'Limits'], width: ['Знаків у рядку', 'Characters per line'], cps: ['Знаків за секунду', 'Characters per second'],
+    cues: ['Реплік', 'Cues'], errors: ['Помилок', 'Errors'], warnings: ['Підказок', 'Warnings'], timeline: ['Часова шкала', 'Timeline'], fast: ['Швидкий текст', 'Fast reading'],
+    hint: ['Натисніть на зауваження або репліку на шкалі, щоб перейти до рядка.', 'Select an issue or a timeline block to jump to the corresponding line.'],
+    clean: ['Зауважень немає', 'No issues found'], blank: ['Вставте субтитри', 'Paste your captions'],
+    empty: ['Звіт з’явиться тут автоматично.', 'Your report will appear here automatically.'],
+    replace: ['Замінити поточний текст? Незбережені зміни буде втрачено.', 'Replace current captions? Unsaved edits will be lost.'],
+    invalid: ['Перевірте ліміти й значення зсуву.', 'Check the limits and offset.'],
+    undo: ['Скасувати зсув', 'Undo shift'], offset: ['Зсув у мілісекундах', 'Time offset in milliseconds'],
+    shiftError: ['Перевірте помилки й від’ємний час. Зсув міток усередині реплік і X-TIMESTAMP-MAP не підтримується.', 'Check errors and negative timestamps. Inline timestamps and X-TIMESTAMP-MAP cannot be shifted.'],
+    size: ['Виберіть файл SRT або VTT у кодуванні UTF-8 до 2 МіБ.', 'Choose a UTF-8 .srt or .vtt file up to 2 MiB.'],
+    download: ['Зберегти звіт JSON', 'Save JSON report'], line: ['Рядок', 'Line'], more: ['Показано перші 150 зауважень. Повний звіт є у JSON.', 'Showing the first 150 issues. JSON contains the full report.'],
+    large: ['Для великих файлів шкалу приховано.', 'Timeline hidden for large files.'],
+    OVERLAP: ['Накладання реплік', 'Overlapping cues'], SPEED: ['Висока швидкість читання', 'Reading speed'],
+    MIXED: ['Змішані абетки', 'Mixed scripts'], LINES: ['Забагато рядків', 'Too many lines'], WIDTH: ['Довгий рядок', 'Long line'],
+    INDEX: ['Нумерація', 'Numbering'], ORDER: ['Порядок реплік', 'Cue order'], SEPARATOR: ['Розділення блоків', 'Block separation'],
+    EMPTY: ['Порожня репліка', 'Empty cue'], DURATION: ['Тривалість', 'Duration'], TIME: ['Часові мітки', 'Timestamps'],
+    HEADER: ['Заголовок WebVTT', 'WebVTT header'], NO_CUES: ['Немає реплік', 'No cues']
+  };
+  const { audit, shift, stamp } = makeSubVarta();
+  const el = id => document.getElementById(id);
+  const src = el('source');
+  let lang = 'uk', name = '', dirty = false, previous = null, report, timer, toast;
+  const t = key => copy[key][lang === 'uk' ? 0 : 1];
+  const text = (id, value) => { el(id).textContent = value; };
+  function node(tag, value, cls) {
+    const item = document.createElement(tag);
+    if (value != null) item.textContent = value;
+    if (cls) item.className = cls;
+    return item;
+  }
+  function notify(message) {
+    clearTimeout(toast);
+    text('notice', message);
+    el('notice').hidden = false;
+    toast = setTimeout(() => { el('notice').hidden = true; }, 4200);
+  }
+  function translate(next) {
+    lang = next;
+    document.documentElement.lang = lang;
+    for (const id of ['uk', 'en']) el(id).setAttribute('aria-pressed', String(id === lang));
+    document.querySelectorAll('[data-t]').forEach(item => { item.textContent = t(item.dataset.t); });
+    for (const [id, key] of [['offset','offset'], ['undo','undo'], ['json','download']]) {
+      el(id).title = t(key);
+      el(id).setAttribute('aria-label', t(key));
+    }
+    src.placeholder = t('blank');
+    render();
+  }
+  function jump(line) {
+    const lines = src.value.split('\n');
+    const start = lines.slice(0, line - 1).reduce((n, s) => n + s.length + 1, 0);
+    src.focus({ preventScroll: true });
+    src.setSelectionRange(start, start + lines[line - 1].length);
+    src.scrollTop = Math.max(0, (line - 3) * 24);
+    src.scrollLeft = 0;
+    src.scrollIntoView({ block: 'nearest' });
+    sync();
+  }
+  function showIssues(blank) {
+    const list = el('problems');
+    list.replaceChildren();
+    if (blank || !report.issues.length) {
+      const box = node('div', null, 'empty');
+      box.append(node('b', t(blank ? 'blank' : 'clean')));
+      if (blank) box.append(node('span', t('empty')));
+      else box.prepend(node('span', '✓'));
+      list.append(box);
+      return;
+    }
+    const icons = { OVERLAP: '◫', SPEED: '»', MIXED: 'Aa' };
+    for (const item of report.issues.slice(0, 150)) {
+      const button = node('button', null, 'issue');
+      const icon = node('span', icons[item.code] || (item.level === 'error' ? '!' : '·'), `icon ${item.code} ${item.level}`);
+      icon.setAttribute('aria-hidden', 'true');
+      const detail = node('span');
+      detail.append(node('b', t(item.code)), node('small', item[lang]));
+      button.append(icon, detail, node('code', `${t('line')} ${item.line}`));
+      button.onclick = () => jump(item.line);
+      list.append(button);
+    }
+    if (report.issues.length > 150) list.append(node('p', t('more'), 'small'));
+  }
+  function timeline() {
+    const track = el('track'), scale = el('scale');
+    track.replaceChildren();
+    scale.replaceChildren();
+    el('timing').hidden = !report.cues.length;
+    if (!report.cues.length) return;
+    if (report.cues.length > 1500) { track.append(node('small', t('large'))); return; }
+    const duration = report.duration;
+    for (let i = 0; i <= 4; i++) {
+      const value = stamp(Math.round(duration * (i / 4)), true);
+      scale.append(node('span', duration < 4000 ? value.slice(3) : duration < 3600000 ? value.slice(3, 8) : value.split('.')[0]));
+    }
+    const lanes = [], fast = new Set(report.issues.filter(i => i.code === 'SPEED').map(i => i.line));
+    for (const cue of report.cues) {
+      let lane = lanes.find(l => l.end <= cue.start);
+      if (!lane) {
+        lane = { row: node('div', null, 'lane') };
+        lanes.push(lane);
+        track.append(lane.row);
+      }
+      lane.end = cue.end;
+      const block = node('button', String(cue.number).padStart(2, '0'), fast.has(cue.line) ? 'block fast' : 'block');
+      block.style.left = cue.start / duration * 100 + '%';
+      block.style.width = (cue.end - cue.start) / duration * 100 + '%';
+      block.title = `#${cue.number} · ${stamp(cue.start, true)} · ${cue.cps} ${t('cps')}`;
+      block.setAttribute('aria-label', block.title);
+      block.onclick = () => jump(cue.line);
+      lane.row.append(block);
+    }
+  }
+  const sync = () => { el('lines').scrollTop = src.scrollTop; };
+  const options = () => ({ width: el('width').valueAsNumber, cps: el('cps').valueAsNumber, format: el('format').value });
+  function render() {
+    clearTimeout(timer);
+    const valid = el('width').validity.valid && el('cps').validity.valid;
+    el('json').disabled = el('shift').disabled = el('save').disabled = !valid || !src.value.trim();
+    el('undo').disabled = previous === null;
+    text('name', name || (lang === 'uk' ? 'Новий файл' : 'Untitled'));
+    const lines = src.value.split('\n');
+    text('lines', lines.map((_, i) => i + 1).join('\n'));
+    sync();
+    if (!valid) {
+      text('problems', t('invalid'));
+      el('timing').hidden = true;
+      for (const id of ['total', 'errors', 'warn']) text(id, '—');
+      return;
+    }
+    report = audit(src.value, options());
+    const blank = !src.value.trim();
+    text('total', report.cues.length);
+    text('errors', blank ? 0 : report.errors);
+    text('warn', report.warnings);
+    el('errors').className = report.errors && !blank ? 'danger' : '';
+    el('warn').className = report.warnings ? 'amber' : '';
+    showIssues(blank);
+    timeline();
+  }
+  function replace(value, label, format = 'auto') {
+    if (dirty && src.value && !confirm(t('replace'))) return;
+    name = label;
+    el('format').value = format;
+    src.value = value;
+    src.scrollTop = 0;
+    previous = null;
+    dirty = false;
+    render();
+  }
+  function demo() { replace(samples[lang], lang === 'uk' ? 'ranok.srt' : 'morning.vtt'); }
+  async function load(file) {
+    if (!file) return;
+    try {
+      if (!/\.(srt|vtt)$/i.test(file.name) || file.size > 2 * 1024 * 1024) throw Error();
+      const value = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer());
+      replace(value, file.name, file.name.slice(-3).toLowerCase());
+    } catch { notify(t('size')); }
+  }
+  function save(value, ext) {
+    const a = node('a');
+    a.href = URL.createObjectURL(new Blob([value], { type: 'text/plain;charset=utf-8' }));
+    a.download = (name || 'captions').replace(/\.(srt|vtt)$/i, '') + '.checked.' + ext;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+  src.onscroll = sync;
+  src.oninput = () => {
+    dirty = true;
+    previous = null;
+    el('undo').disabled = true;
+    clearTimeout(timer);
+    timer = setTimeout(render, 120);
+  };
+  for (const id of ['format','width','cps']) el(id).oninput = render;
+  for (const id of ['uk','en']) el(id).onclick = () => translate(id);
+  el('prefs').onclick = () => {
+    el('settings').hidden = !el('settings').hidden;
+    el('prefs').setAttribute('aria-expanded', String(!el('settings').hidden));
+  };
+  el('clear').onclick = () => replace('', '');
+  el('demo').onclick = demo;
+  el('open').onclick = () => el('file').click();
+  el('file').onchange = event => { load(event.target.files[0]); event.target.value = ''; };
+  el('left').ondragover = e => { e.preventDefault(); el('left').classList.add('drag'); };
+  el('left').ondragleave = () => el('left').classList.remove('drag');
+  el('left').ondrop = e => { e.preventDefault(); el('left').classList.remove('drag'); load(e.dataTransfer.files[0]); };
+  el('shift').onclick = () => {
+    render();
+    if (el('shift').disabled || !el('offset').validity.valid) return notify(t('invalid'));
+    try {
+      const shifted = shift(src.value, el('offset').valueAsNumber, options());
+      previous = src.value;
+      src.value = shifted;
+      dirty = true;
+      render();
+    } catch { notify(t('shiftError')); }
+  };
+  el('undo').onclick = () => { src.value = previous; previous = null; render(); };
+  el('json').onclick = () => { render(); if (!el('json').disabled) save(JSON.stringify(report, null, 2), 'json'); };
+  el('save').onclick = () => { render(); if (!el('save').disabled) save(src.value, report.format); };
+  translate(/^en/i.test(navigator.language) ? 'en' : 'uk');
+  demo();
+}
+
+studio(makeSubVarta, {
+  "uk": "1\n00:00:00,200 --> 00:00:02,900\nТут починається мандрівка.\n\n2\n00:00:02,700 --> 00:00:05,600\nНад рікoю здіймається туман.\n\n3\n00:00:06,000 --> 00:00:07,200\nМісто поволі прокидається.\n\n4\n00:00:08,000 --> 00:00:11,400\nЧуєш перший трамвай?\n",
+  "en": "WEBVTT\n\n00:00.200 --> 00:02.900\nThis is where our journey starts.\n\n00:02.700 --> 00:05.600\nFog is rising over the river.\n\n00:06.000 --> 00:07.200\nThe city is slowly waking up.\n\n00:08.000 --> 00:11.400\nHear the first tram of the day?\n"
+});
+</script>
+</body>
+</html>
